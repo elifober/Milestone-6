@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your solar quote – SolarQuote</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">SolarQuote</a>
+    <div class="nav-links">
+      <a href="index.html#providers">Providers</a>
+      <a href="index.html#incentives">Incentives</a>
+      <a href="index.html#eligibility">Eligibility</a>
+      <a href="choose.html">Get a Quote</a>
+      <a href="login.html">Log in</a>
+      <a href="signup.html">Sign up</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <a href="choose.html" class="back-link">← Start over</a>
+
+    <section class="quote-header">
+      <h1>Your theoretical solar quote</h1>
+      <p id="quote-subtitle">Based on the details you provided. This is an estimate only—actual quotes come from installers.</p>
+    </section>
+
+    <div class="quote-summary" id="quote-summary">
+      <h2>Quote summary</h2>
+      <div id="quote-rows"></div>
+    </div>
+
+    <section class="providers-section">
+      <h2>Potential installers in your area</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">These are sample providers for this prototype. Contact them for real proposals.</p>
+      <div class="provider-list" id="provider-list"></div>
+    </section>
+
+    <div style="margin-top: 2rem;">
+      <a href="choose.html" class="btn btn-secondary">Get another quote</a>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      var data;
+      try {
+        data = JSON.parse(localStorage.getItem('solarQuoteData') || '{}');
+      } catch (e) {
+        data = {};
+      }
+
+      var isBusiness = data.type === 'business';
+      var monthlyBill = parseFloat(data.monthlyBill) || 150;
+      var roofSize = data.roofSize ? parseFloat(data.roofSize) : null;
+      var address = data.address || 'Your area';
+
+      // Theoretical system sizing (simplified)
+      // Assume ~$3/watt installed, ~12 kWh/year per W in sunnier regions
+      var monthlyKwh = monthlyBill / 0.12;
+      var annualKwh = monthlyKwh * 12;
+      var systemSizeKw = Math.min(25, Math.max(3, annualKwh / 1400));
+      if (roofSize) {
+        var maxFromRoof = (roofSize * 0.15);
+        systemSizeKw = Math.min(systemSizeKw, maxFromRoof);
+      }
+      systemSizeKw = Math.round(systemSizeKw * 10) / 10;
+
+      var costPerWatt = isBusiness ? 2.6 : 2.9;
+      var totalCost = systemSizeKw * 1000 * costPerWatt;
+      var taxCreditRate = 0.30;
+      var afterCredit = totalCost * (1 - taxCreditRate);
+      var annualSavings = systemSizeKw * 1400 * 0.12;
+      var paybackYears = (annualSavings > 0) ? (afterCredit / annualSavings).toFixed(1) : '—';
+
+      var subtitle = document.getElementById('quote-subtitle');
+      if (isBusiness) {
+        subtitle.textContent = 'Commercial estimate for ' + (data.businessName ? data.businessName + ' — ' : '') + address + '.';
+      } else {
+        subtitle.textContent = 'Residential estimate for ' + address + '.';
+      }
+
+      var rows = [
+        { label: 'Property type', value: isBusiness ? 'Business' : 'Home' },
+        { label: 'Estimated system size', value: systemSizeKw + ' kW' },
+        { label: 'Estimated cost (before incentives)', value: '$' + totalCost.toLocaleString() },
+        { label: 'Federal tax credit (30%)', value: '-$' + (totalCost * taxCreditRate).toLocaleString() },
+        { label: 'Estimated cost (after federal credit)', value: '$' + Math.round(afterCredit).toLocaleString() },
+        { label: 'Estimated annual savings', value: '$' + Math.round(annualSavings).toLocaleString() },
+        { label: 'Estimated payback (years)', value: paybackYears }
+      ];
+
+      var quoteRowsEl = document.getElementById('quote-rows');
+      rows.forEach(function(r) {
+        var div = document.createElement('div');
+        div.className = 'quote-row';
+        div.innerHTML = '<span>' + r.label + '</span><span class="value">' + r.value + '</span>';
+        quoteRowsEl.appendChild(div);
+      });
+
+      var providers = [
+        { name: 'SunPower Local', area: 'Residential & commercial', rating: '4.8', phone: '(555) 100-2000' },
+        { name: 'GreenVolt Solar', area: 'Residential & commercial', rating: '4.6', phone: '(555) 200-3000' },
+        { name: 'BrightSky Installers', area: isBusiness ? 'Commercial focus' : 'Residential', rating: '4.7', phone: '(555) 300-4000' },
+        { name: 'EcoPanel Co.', area: 'Residential & small business', rating: '4.5', phone: '(555) 400-5000' },
+        { name: 'SolarFirst LLC', area: 'Full service', rating: '4.9', phone: '(555) 500-6000' }
+      ];
+
+      var listEl = document.getElementById('provider-list');
+      providers.forEach(function(p) {
+        var card = document.createElement('div');
+        card.className = 'provider-card';
+        card.innerHTML =
+          '<div><h3>' + p.name + '</h3><p>' + p.area + ' · ' + p.rating + ' ★</p></div>' +
+          '<div><span style="color: var(--text-muted); margin-right: 0.75rem;">' + p.phone + '</span><a href="#" class="btn btn-primary">Contact</a></div>';
+        listEl.appendChild(card);
+      });
+    })();
+  </script>
+</body>
+</html>

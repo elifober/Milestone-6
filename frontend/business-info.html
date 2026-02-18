@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your business details – Solar Quote</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">SolarQuote</a>
+    <div class="nav-links">
+      <a href="index.html#providers">Providers</a>
+      <a href="index.html#incentives">Incentives</a>
+      <a href="index.html#eligibility">Eligibility</a>
+      <a href="choose.html">Get a Quote</a>
+      <a href="login.html">Log in</a>
+      <a href="signup.html">Sign up</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <a href="choose.html" class="back-link">← Back to selection</a>
+
+    <section class="form-page">
+      <h1>Tell us about your business</h1>
+      <p>We'll use this to generate a theoretical commercial quote and suggest installers. All values are for demo purposes.</p>
+
+      <form id="business-form" action="quote.html" method="get">
+        <input type="hidden" name="type" value="business">
+
+        <div class="form-group">
+          <label for="business-name">Business name</label>
+          <input type="text" id="business-name" name="businessName" placeholder="e.g. Acme Manufacturing">
+        </div>
+
+        <div class="form-group">
+          <label for="address">Location (city or ZIP)</label>
+          <input type="text" id="address" name="address" placeholder="e.g. Austin, TX or 78701" required>
+          <small>Used to estimate sun hours and local incentives.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="building-type">Building type</label>
+          <select id="building-type" name="buildingType">
+            <option value="warehouse">Warehouse / distribution</option>
+            <option value="office">Office</option>
+            <option value="retail">Retail</option>
+            <option value="manufacturing">Manufacturing</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="roof-size">Approximate roof or ground space for solar (sq ft)</label>
+          <input type="number" id="roof-size" name="roofSize" placeholder="e.g. 10000" min="1000" max="100000" step="500">
+          <small>Available area for panels. Commercial often 5,000–50,000+ sq ft.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="monthly-bill">Average monthly electric bill ($)</label>
+          <input type="number" id="monthly-bill" name="monthlyBill" placeholder="e.g. 2000" min="100" max="50000" step="50" required>
+          <small>Helps us size the system to your usage.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="operating-hours">Typical operating hours</label>
+          <select id="operating-hours" name="operatingHours">
+            <option value="day">Daytime only (e.g. 6am–6pm)</option>
+            <option value="extended">Extended (e.g. 5am–10pm)</option>
+            <option value="24-7">24/7</option>
+          </select>
+          <small>Affects how much solar you consume on-site vs. export.</small>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Generate quote</button>
+          <a href="choose.html" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('business-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var form = this;
+      var data = {
+        type: 'business',
+        businessName: form.businessName.value,
+        address: form.address.value,
+        buildingType: form.buildingType.value,
+        roofSize: form.roofSize.value || null,
+        monthlyBill: form.monthlyBill.value,
+        operatingHours: form.operatingHours.value
+      };
+      try {
+        localStorage.setItem('solarQuoteData', JSON.stringify(data));
+      } catch (err) {}
+      window.location.href = 'quote.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your home details – Solar Quote</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">SolarQuote</a>
+    <div class="nav-links">
+      <a href="index.html#providers">Providers</a>
+      <a href="index.html#incentives">Incentives</a>
+      <a href="index.html#eligibility">Eligibility</a>
+      <a href="choose.html">Get a Quote</a>
+      <a href="login.html">Log in</a>
+      <a href="signup.html">Sign up</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <a href="choose.html" class="back-link">← Back to selection</a>
+
+    <section class="form-page">
+      <h1>Tell us about your home</h1>
+      <p>We'll use this to generate a theoretical quote and suggest local installers. All values are for demo purposes.</p>
+
+      <form id="home-form" action="quote.html" method="get">
+        <input type="hidden" name="type" value="home">
+
+        <div class="form-group">
+          <label for="address">Address (city or ZIP)</label>
+          <input type="text" id="address" name="address" placeholder="e.g. Austin, TX or 78701" required>
+          <small>Used to estimate sun hours and local incentives.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="roof-type">Roof type</label>
+          <select id="roof-type" name="roofType">
+            <option value="composition">Composition shingle</option>
+            <option value="metal">Metal</option>
+            <option value="tile">Tile</option>
+            <option value="flat">Flat / low slope</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="roof-size">Approximate roof area (sq ft)</label>
+          <input type="number" id="roof-size" name="roofSize" placeholder="e.g. 2000" min="500" max="10000" step="100">
+          <small>Rough estimate is fine. Typical home: 1,500–3,000 sq ft.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="monthly-bill">Average monthly electric bill ($)</label>
+          <input type="number" id="monthly-bill" name="monthlyBill" placeholder="e.g. 150" min="20" max="800" step="5" required>
+          <small>Helps us size the system to your usage.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="shade">Shade on roof</label>
+          <select id="shade" name="shade">
+            <option value="minimal">Minimal – mostly full sun</option>
+            <option value="some">Some – trees or obstructions part of day</option>
+            <option value="significant">Significant – heavily shaded</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Generate quote</button>
+          <a href="choose.html" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('home-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var form = this;
+      var data = {
+        type: 'home',
+        address: form.address.value,
+        roofType: form.roofType.value,
+        roofSize: form.roofSize.value || null,
+        monthlyBill: form.monthlyBill.value,
+        shade: form.shade.value
+      };
+      try {
+        localStorage.setItem('solarQuoteData', JSON.stringify(data));
+      } catch (err) {}
+      window.location.href = 'quote.html';
+    });
+  </script>
+</body>
+</html>
